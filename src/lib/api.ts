@@ -1179,6 +1179,7 @@ export interface ContractPayer {
 
 export type ReminderSettings = {
   enabled: boolean;
+  onlyPhones: string;
   dayBefore: boolean;
   twoHours: boolean;
   askConfirmation: boolean;

@@ -683,6 +683,17 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
         for (const m of messages) {
           try {
             if (!m.message) continue;
+            // Mensagens temporárias, de visualização única ou editadas vêm embrulhadas: abre as camadas.
+            for (let i = 0; i < 4; i++) {
+              const inner =
+                m.message.ephemeralMessage?.message ||
+                m.message.viewOnceMessage?.message ||
+                m.message.viewOnceMessageV2?.message ||
+                m.message.documentWithCaptionMessage?.message ||
+                m.message.editedMessage?.message?.protocolMessage?.editedMessage;
+              if (!inner) break;
+              m.message = inner;
+            }
             const remoteJid = m.key.remoteJid || "";
             if (!remoteJid || remoteJid.endsWith("@g.us") || remoteJid.endsWith("@broadcast") || remoteJid.endsWith("@newsletter")) continue;
 
@@ -706,7 +717,10 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
               } catch (err) {
                 media = { text: "📎 Mídia recebida (não foi possível baixar)", meta: {} };
               }
-              if (!media) continue;
+              if (!media) {
+                log.warn?.("[whatsapp] mensagem ignorada (sem texto):", remoteJid, Object.keys(m.message || {}).join(","));
+                continue;
+              }
               body = media.text;
               meta = media.meta;
             }

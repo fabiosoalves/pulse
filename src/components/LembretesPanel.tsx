@@ -75,6 +75,10 @@ export const LembretesPanel: React.FC<{
           <input type="checkbox" checked={settings.enabled} onChange={(e) => set("enabled", e.target.checked)} />
           Enviar lembretes automáticos
         </label>
+        <label className="wa-field">
+          <span>Modo teste: enviar só para estes telefones (deixe vazio para enviar a todos)</span>
+          <input className="input" placeholder="11999990000, 11988887777" value={settings.onlyPhones} onChange={(e) => set("onlyPhones", e.target.value)} />
+        </label>
         <label className="wa-check">
           <input type="checkbox" checked={settings.dayBefore} onChange={(e) => set("dayBefore", e.target.checked)} />
           Avisar 1 dia antes

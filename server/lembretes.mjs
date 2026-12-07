@@ -21,6 +21,8 @@ const MAX_PER_PHONE_PER_DAY = 2;
 
 export const REMINDER_DEFAULTS = {
   enabled: false,
+  // Modo teste: se preenchido, só estes telefones (separados por vírgula) recebem lembrete.
+  onlyPhones: "",
   dayBefore: true,
   twoHours: true,
   askConfirmation: true,
@@ -56,6 +58,7 @@ export function normalizeReminderSettings(raw = {}) {
   const to = clampHour(raw.sendToHour, d.sendToHour);
   return {
     enabled: Boolean(raw.enabled),
+    onlyPhones: String(raw.onlyPhones ?? "").replace(/[^0-9,;\s]/g, "").slice(0, 300),
     dayBefore: raw.dayBefore === undefined ? d.dayBefore : Boolean(raw.dayBefore),
     twoHours: raw.twoHours === undefined ? d.twoHours : Boolean(raw.twoHours),
     askConfirmation: raw.askConfirmation === undefined ? d.askConfirmation : Boolean(raw.askConfirmation),
@@ -181,7 +184,7 @@ export function createRemindersService(db, wa, { log = console } = {}) {
         JOIN professionals pr ON pr.id = a.professional_id
         JOIN clinics c ON c.id = a.clinic_id
         WHERE a.clinic_id = ?
-          AND a.kind = 'consultation'
+          AND a.kind IN ('consultation', 'fit_in', 'return')
           AND a.status IN ('scheduled', 'confirmed')
           AND a.starts_at >= ? AND a.starts_at <= ?
       `)
@@ -215,6 +218,15 @@ export function createRemindersService(db, wa, { log = console } = {}) {
   }
 
   async function sendOne(settings, row, kind) {
+    // Modo teste: só envia para os telefones listados (compara os últimos 10 dígitos).
+    const only = String(settings.onlyPhones || "").split(/[,;\s]+/).map((x) => x.replace(/\D/g, "").slice(-10)).filter((x) => x.length >= 8);
+    // Clínica de exemplo (dados de demonstração): nunca manda lembrete, a não ser no modo teste.
+    if (!only.length) {
+      let exemplo = 0;
+      try { exemplo = db.prepare("SELECT exemplo FROM clinics WHERE id = ?").get(row.clinic_id)?.exemplo || 0; } catch { /* coluna ainda não existe */ }
+      if (exemplo) return false;
+    }
+    if (only.length && !only.includes(String(row.patient_phone || "").replace(/\D/g, "").slice(-10))) return false;
     const rem = claim(row.clinic_id, row.id, kind);
     if (rem.status === "sent" || rem.attempts >= MAX_ATTEMPTS) return false;
     // O agendamento do site é aberto ao público: limita o que um mesmo telefone pode receber por dia.

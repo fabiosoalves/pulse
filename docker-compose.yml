@@ -1,0 +1,15 @@
+# ClinicFlow: uma instalação por clínica. Os dados (banco, sessão do WhatsApp, fotos) ficam no volume "dados".
+services:
+  clinicflow:
+    build:
+      context: https://github.com/fabiosoalves/pulse.git#clinicflow-base
+    restart: unless-stopped
+    ports:
+      - "4320:4320"
+    environment:
+      NODE_ENV: production
+      PULSO_SETUP_TOKEN: ${PULSO_SETUP_TOKEN}
+    volumes:
+      - dados:/app/data
+volumes:
+  dados:
