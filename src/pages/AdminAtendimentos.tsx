@@ -43,7 +43,7 @@ import { PatientDrawer360 } from "../components/PatientDrawer360";
 import { RISK_LABEL, escutaPartes } from "../components/FolhaDeRosto";
 import { EXAME_STATUS_LABEL } from "../components/ExamesPanel";
 
-type Filtro = "clinica" | "agendados" | "atendidos" | "todos";
+type Filtro = "clinica" | "agendados" | "atendidos" | "escuta" | "todos";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Agendado",
@@ -176,9 +176,10 @@ export const AdminAtendimentos: React.FC<{
 
   const items = fila?.items || [];
   const counts = useMemo(() => {
-    const c = { clinica: 0, agendados: 0, atendidos: 0, todos: items.length, naoAguardou: 0 };
+    const c = { clinica: 0, agendados: 0, atendidos: 0, escuta: 0, todos: items.length, naoAguardou: 0 };
     for (const i of items) {
       if (LIVE.has(i.status)) c.clinica += 1;
+      if (i.status === "waiting" && !i.escutaFeita) c.escuta += 1;
       if (i.status === "scheduled" || i.status === "confirmed") c.agendados += 1;
       if (i.status === "completed") c.atendidos += 1;
       if (i.status === "no_show") c.naoAguardou += 1;
@@ -196,6 +197,7 @@ export const AdminAtendimentos: React.FC<{
     if (filtro === "clinica") return LIVE.has(i.status);
     if (filtro === "agendados") return i.status === "scheduled" || i.status === "confirmed";
     if (filtro === "atendidos") return i.status === "completed" || i.status === "no_show";
+    if (filtro === "escuta") return i.status === "waiting" && !i.escutaFeita;
     return true;
   });
 
@@ -360,17 +362,27 @@ export const AdminAtendimentos: React.FC<{
             label="Tarefas da recepção"
             value={tarefasAbertas.length}
             sub={examesRecepcao.length ? `${examesRecepcao.length} exame(s) com recado` : "retornos, cobranças e recados"}
+            onClick={() => document.getElementById("at-tarefas")?.scrollIntoView({ behavior: "smooth", block: "start" })}
           />
         ) : space === "enfermagem" ? (
           <ClinicStat
             icon="heartbeat"
             tone="rosa"
             label="Aguardando escuta"
-            value={items.filter((i) => i.status === "waiting" && !i.escutaFeita).length}
+            value={counts.escuta}
             sub={escutaLigada ? "antes de ir para o consultório" : "escuta inicial desligada pela gestão"}
+            active={filtro === "escuta"}
+            onClick={() => setFiltro("escuta")}
           />
         ) : (
-          <ClinicStat icon="flask" tone="agua" label="Exames para avaliar" value={examesAvaliar.length} sub="resultados que já chegaram" />
+          <ClinicStat
+            icon="flask"
+            tone="agua"
+            label="Exames para avaliar"
+            value={examesAvaliar.length}
+            sub="resultados que já chegaram"
+            onClick={() => document.getElementById("at-exames")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          />
         )}
       </div>
 
@@ -383,6 +395,7 @@ export const AdminAtendimentos: React.FC<{
                   ["clinica", "Na clínica", counts.clinica],
                   ["agendados", "Agendados", counts.agendados],
                   ["atendidos", "Atendidos", counts.atendidos + counts.naoAguardou],
+                  ...(space === "enfermagem" ? ([["escuta", "Aguardando escuta", counts.escuta]] as Array<[Filtro, string, number]>) : []),
                   ["todos", "Todos", counts.todos],
                 ] as Array<[Filtro, string, number]>
               ).map(([k, label, n]) => (
@@ -399,13 +412,15 @@ export const AdminAtendimentos: React.FC<{
           ) : visiveis.length === 0 ? (
             <div className="at-empty">
               <Clock3 size={22} />
-              <strong>{filtro === "clinica" ? "Ninguém esperando agora." : "Nada por aqui."}</strong>
+              <strong>{filtro === "clinica" ? "Ninguém esperando agora." : filtro === "escuta" ? "Ninguém aguardando escuta." : "Nada por aqui."}</strong>
               <span>
                 {filtro === "clinica"
                   ? desk
                     ? "Quando o paciente chegar, marque “Chegou” na lista de agendados ou adicione quem veio sem hora."
                     : "Assim que a recepção registrar a chegada, o paciente aparece aqui."
-                  : "Troque o filtro para ver o resto do dia."}
+                  : filtro === "escuta"
+                    ? "Quem chegar e ainda não passou pela escuta aparece aqui."
+                    : "Troque o filtro para ver o resto do dia."}
               </span>
             </div>
           ) : (
@@ -555,7 +570,7 @@ export const AdminAtendimentos: React.FC<{
             )}
 
             {desk && (
-              <section className="panel at-tasks" aria-label="Tarefas da recepção">
+              <section id="at-tarefas" className="panel at-tasks" aria-label="Tarefas da recepção">
                 <header className="at-side-head">
                   <h2>Para a recepção fazer</h2>
                   <span className="at-count">{tarefasAbertas.length}</span>
@@ -611,7 +626,7 @@ export const AdminAtendimentos: React.FC<{
               </section>
             )}
 
-            <section className="panel at-exams" aria-label="Exames">
+            <section id="at-exames" className="panel at-exams" aria-label="Exames">
               <header className="at-side-head">
                 <h2>
                   <FlaskConical size={16} /> {desk && !doctor ? "Exames da clínica" : "Exames que chegaram"}
