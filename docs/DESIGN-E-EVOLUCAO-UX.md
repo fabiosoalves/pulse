@@ -1,6 +1,6 @@
 # Design System Atual & Evolução de UI/UX
 
-O visual do Pulso evoluiu em três fases bem definidas até chegar ao padrão atual do Painel Admin (**Bento Grid + Sidebar Escura**), mantendo a Landing Page no estilo **Clinical** editorial de alta conversão.
+O visual do ClinicFlow evoluiu em três fases bem definidas até chegar ao padrão atual do Painel Admin (**Bento Grid + Sidebar Escura**), mantendo a Landing Page no estilo **Clinical** editorial de alta conversão.
 
 ---
 

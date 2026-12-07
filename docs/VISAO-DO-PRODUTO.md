@@ -1,12 +1,12 @@
-# Visão do Produto — O que é o Pulso
+# Visão do Produto — O que é o ClinicFlow
 
-O **Pulso** é uma plataforma completa e open-source (licença MIT) para gestão, conversão e faturamento de **clínicas particulares** (médicas, odontológicas, estética, fisioterapia e psicologia) e **clínicas credenciadas a Prefeituras e ao SUS**.
+O **ClinicFlow** é uma plataforma completa e open-source (licença MIT) para gestão, conversão e faturamento de **clínicas particulares** (médicas, odontológicas, estética, fisioterapia e psicologia) e **clínicas credenciadas a Prefeituras e ao SUS**.
 
 Ele foi desenhado para rodar **local-first** em um único servidor Node.js + SQLite nativo (sem precisar de Postgres, Redis ou Docker obrigatório), entregando em 60 segundos o que normalmente exigiria 3 a 5 SaaS desconectados.
 
 ---
 
-## O Problema que o Pulso Resolve
+## O Problema que o ClinicFlow Resolve
 
 Clínicas perdem **R$ 8.000 a R$ 45.000/mês** em cinco vazamentos concretos:
 
@@ -18,7 +18,7 @@ Clínicas perdem **R$ 8.000 a R$ 45.000/mês** em cinco vazamentos concretos:
 
 ---
 
-## Como o Pulso Ataca Cada Vazamento (Método Hormozi)
+## Como o ClinicFlow Ataca Cada Vazamento (Método Hormozi)
 
 $$\text{Valor} = \frac{\text{Resultado dos Sonhos} \times \text{Probabilidade Percebida}}{\text{Tempo de Espera} \times \text{Esforço e Sacrifício}}$$
 
@@ -30,7 +30,7 @@ $$\text{Valor} = \frac{\text{Resultado dos Sonhos} \times \text{Probabilidade Pe
 
 ---
 
-## Para Quem o Pulso Foi Feito
+## Para Quem o ClinicFlow Foi Feito
 
 1. **Donos de Clínicas e Consultórios:** substitui múltiplos sistemas caros e fecha os vazamentos de caixa com operação simples para recepção e profissionais.
 2. **Desenvolvedores e Agências (Modo Agência):** permite hospedar uma instância e clonar uma **Clínica-Demo personalizada em segundos** para apresentar ao vivo no celular do prospect, conectando automações via **API v1** e **Webhooks HMAC** (ZapFlow, n8n, Make).

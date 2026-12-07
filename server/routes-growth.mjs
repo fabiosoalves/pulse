@@ -408,7 +408,7 @@ function recoveryError(status, payload) {
 
 /**
  * Registra uma ação do Radar de Recuperação (contatado, recuperado, dispensado).
- * Usado pela tela do Radar e pelo envio pelo WhatsApp do Pulso. Lança erro com status em dado inválido.
+ * Usado pela tela do Radar e pelo envio pelo WhatsApp do ClinicFlow. Lança erro com status em dado inválido.
  */
 export function recordRecoveryAction(db, clinic, body = {}) {
     const queueType = String(body.queueType || "").trim();
@@ -2839,7 +2839,7 @@ export function createGrowthAdminRouter(db) {
       clinicId: clinic.id,
       clinicSlug: clinic.slug,
       clinicName: clinic.name,
-      message: "Teste real assinado HMAC-SHA256 disparado pelo Pulso.",
+      message: "Teste real assinado HMAC-SHA256 disparado pelo ClinicFlow.",
       triggeredBy: req.user?.email || "admin",
     };
 

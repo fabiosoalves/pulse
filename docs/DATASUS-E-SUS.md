@@ -1,13 +1,13 @@
 # Motor DATASUS / SIA-SUS, Anti-Glosa e Prefeituras
 
-Um dos grandes diferenciais do Pulso é o motor nativo de inteligência do SUS em `server/datasus.mjs`, que elimina planilhas manuais e reduz glosas no faturamento ambulatorial (BPA/APAC).
+Um dos grandes diferenciais do ClinicFlow é o motor nativo de inteligência do SUS em `server/datasus.mjs`, que elimina planilhas manuais e reduz glosas no faturamento ambulatorial (BPA/APAC).
 
 ---
 
 ## 1. Coleta Segura Direto do FTP Oficial
 
 - **Fonte oficial:** `ftp://arpoador.datasus.gov.br/siasus/sia/BDSIA{YYYY}{MM}{rev}.exe` (ex.: `BDSIA202610b.exe`, `BDSIA202611a.exe`).
-- **Segurança por design:** os pacotes mensais do DATASUS são distribuídos como arquivos autoextraíveis (`.exe`). O Pulso **nunca executa o binário** — ele localiza a assinatura do cabeçalho **7z** dentro do arquivo, fatia apenas o payload compactado e extrai os arquivos `.DBF` com segurança.
+- **Segurança por design:** os pacotes mensais do DATASUS são distribuídos como arquivos autoextraíveis (`.exe`). O ClinicFlow **nunca executa o binário** — ele localiza a assinatura do cabeçalho **7z** dentro do arquivo, fatia apenas o payload compactado e extrai os arquivos `.DBF` com segurança.
 - **Parser DBF nativo:** lê diretamente os 27 arquivos `.DBF` do pacote oficial e indexa tudo no banco dedicado `data/sus.sqlite`.
 
 ---

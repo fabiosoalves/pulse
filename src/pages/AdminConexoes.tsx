@@ -28,6 +28,7 @@ import {
 } from "../lib/api";
 import { navigate } from "../lib/router";
 import { AiAssistantPanel } from "../components/AiAssistantPanel";
+import { LembretesPanel } from "../components/LembretesPanel";
 import { AcessosPanel } from "../components/AcessosPanel";
 import { TeamPanel } from "../components/TeamPanel";
 import "../styles/whatsapp.css";
@@ -51,7 +52,7 @@ const STATUS_LABEL: Record<WaStatus["status"], string> = {
   disconnected: "Desconectado",
 };
 
-type BlocoId = "acessos" | "whatsapp" | "equipe" | "ia";
+type BlocoId = "acessos" | "whatsapp" | "equipe" | "lembretes" | "ia";
 
 /** Bloco de configuração: vem fechado; abre ao clicar ou quando o link aponta para ele (#whatsapp, #equipe…). */
 const Bloco: React.FC<{
@@ -84,7 +85,7 @@ const Bloco: React.FC<{
   </details>
 );
 
-const BLOCOS: BlocoId[] = ["acessos", "whatsapp", "equipe", "ia"];
+const BLOCOS: BlocoId[] = ["acessos", "whatsapp", "equipe", "lembretes", "ia"];
 const fromHash = (): BlocoId | null => {
   const h = window.location.hash.replace("#", "") as BlocoId;
   return BLOCOS.includes(h) ? h : null;
@@ -436,6 +437,17 @@ export const AdminConexoes: React.FC<{ context: AdminContextResponse }> = ({ con
         onToggle={toggle}
       >
         <TeamPanel clinicId={context.clinic?.id} onNotice={flash} />
+      </Bloco>
+
+      <Bloco
+        id="lembretes"
+        icon={<MessageCircle size={18} />}
+        title="Lembretes de consulta"
+        desc="Avisa o paciente 1 dia e 2 horas antes e pede confirmação por WhatsApp."
+        open={aberto.has("lembretes")}
+        onToggle={toggle}
+      >
+        <LembretesPanel clinicId={context.clinic?.id} onNotice={flash} />
       </Bloco>
 
       <Bloco

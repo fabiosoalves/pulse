@@ -72,9 +72,6 @@ const AdminAtendimentos = lazy(() =>
   import("./pages/AdminAtendimentos").then((m) => ({ default: m.AdminAtendimentos })),
 );
 const AdminIa = lazy(() => import("./pages/AdminIa").then((m) => ({ default: m.AdminIa })));
-const AdminPedagio = lazy(() =>
-  import("./pages/AdminPedagio").then((m) => ({ default: m.AdminPedagio })),
-);
 
 const THEME_STORAGE_KEY = "pulso_theme";
 /** "Fazer depois" vale até fechar a aba: no próximo acesso o assistente volta, até terminar. */
@@ -311,7 +308,7 @@ export const App: React.FC = () => {
           <span className="pulso-brand-mark">
             <PulsoLogo size={22} />
           </span>
-          <p className="panel-title">Abrindo o Pulso...</p>
+          <p className="panel-title">Abrindo o ClinicFlow...</p>
           <p className="panel-sub">Verificando sessão e contexto da clínica ativa.</p>
         </div>
       </div>
@@ -360,7 +357,7 @@ export const App: React.FC = () => {
         <div className="ver-como-bar" role="status">
           <Eye size={16} aria-hidden="true" />
           <span>
-            <strong>Modo visitante:</strong> você está vendo o Pulso como <strong>{SPACES[verComo.access].label}</strong>. Só para ver, nada é gravado.
+            <strong>Modo visitante:</strong> você está vendo o ClinicFlow como <strong>{SPACES[verComo.access].label}</strong>. Só para ver, nada é gravado.
           </span>
           <button
             type="button"
@@ -425,7 +422,6 @@ export const App: React.FC = () => {
           {route.section === "perfil" && <MeuPerfil theme={theme} onToggleTheme={toggleTheme} onSaved={refreshActive} />}
           {route.section === "conversas" && <AdminConversas context={adminCtx} />}
           {route.section === "configuracoes" && <AdminConexoes context={adminCtx} />}
-          {route.section === "pedagio" && <AdminPedagio />}
           {route.section === "ia" && <AdminIa />}
           {route.section === "servicos" && <AdminServicos context={adminCtx} />}
           {route.section === "relatorios" && <AdminRelatorios context={adminCtx} />}

@@ -1,10 +1,10 @@
-# Termos de Uso do Pulso
+# Termos de Uso do ClinicFlow
 
 Última atualização: 5 de dezembro de 2026
 
-O Pulso é um sistema de gestão para clínicas, de código aberto, distribuído sob a [licença MIT](./LICENSE). Ele roda no computador ou no servidor de quem instala. Ao instalar ou usar o Pulso, você concorda com estes termos.
+O ClinicFlow é um sistema de gestão para clínicas, de código aberto, distribuído sob a [licença MIT](./LICENSE). Ele roda no computador ou no servidor de quem instala. Ao instalar ou usar o ClinicFlow, você concorda com estes termos.
 
-## 1. O que o Pulso é
+## 1. O que o ClinicFlow é
 
 - Um software que **a clínica** instala e opera. O autor não hospeda a sua instalação, não tem acesso ao seu banco de dados e não recebe dados de pacientes, conversas, prontuários ou chaves.
 - É fornecido **"no estado em que se encontra"**, sem garantia de funcionamento contínuo, de resultado comercial ou de adequação a um uso específico (veja a licença MIT).
@@ -12,11 +12,11 @@ O Pulso é um sistema de gestão para clínicas, de código aberto, distribuído
 
 ## 2. Quem responde pelo quê
 
-A clínica que instala e opera o Pulso é responsável por:
+A clínica que instala e opera o ClinicFlow é responsável por:
 
-- **Dados dos pacientes.** Pela LGPD (Lei 13.709/2018) a clínica é a *controladora* dos dados que guarda no Pulso. Dados de saúde são **dados sensíveis** (art. 11). Cabe à clínica ter base legal para tratá-los, informar os pacientes (o Pulso traz um [aviso de privacidade](./POLITICA-DE-PRIVACIDADE.md) pronto para adaptar), atender pedidos de acesso, correção e exclusão, e protegê-los.
-- **Prontuário.** Pela Lei 13.787/2018 e pelas normas do CFM, o prontuário é guardado por no mínimo 20 anos. Por isso o Pulso **arquiva** (e não apaga) a ficha de quem já foi atendido quando o paciente pede para sair.
-- **Sigilo profissional.** Defina bem quem da equipe vê o quê. O Pulso separa recepção, enfermagem, profissional e gestão; a recepção não vê prontuário.
+- **Dados dos pacientes.** Pela LGPD (Lei 13.709/2018) a clínica é a *controladora* dos dados que guarda no ClinicFlow. Dados de saúde são **dados sensíveis** (art. 11). Cabe à clínica ter base legal para tratá-los, informar os pacientes (o ClinicFlow traz um [aviso de privacidade](./POLITICA-DE-PRIVACIDADE.md) pronto para adaptar), atender pedidos de acesso, correção e exclusão, e protegê-los.
+- **Prontuário.** Pela Lei 13.787/2018 e pelas normas do CFM, o prontuário é guardado por no mínimo 20 anos. Por isso o ClinicFlow **arquiva** (e não apaga) a ficha de quem já foi atendido quando o paciente pede para sair.
+- **Sigilo profissional.** Defina bem quem da equipe vê o quê. O ClinicFlow separa recepção, enfermagem, profissional e gestão; a recepção não vê prontuário.
 - **Segurança da instalação.** Senha forte, HTTPS, servidor atualizado, backup e disco criptografado. A pasta `data/` guarda o banco, a chave de criptografia, a sessão do WhatsApp, exames e anexos: **não a publique e não a deixe sem backup**.
 - **Credenciais de terceiros.** Chaves de IA, Meta, WhatsApp, Pix e outras são suas e ficam sob a sua guarda.
 
@@ -28,13 +28,13 @@ A clínica que instala e opera o Pulso é responsável por:
 
 ## 4. Inteligência artificial (chave própria)
 
-- O Pulso usa a **chave da própria clínica** no provedor de IA escolhido (Claude, Gemini, OpenAI, Ollama local e outros).
+- O ClinicFlow usa a **chave da própria clínica** no provedor de IA escolhido (Claude, Gemini, OpenAI, Ollama local e outros).
 - Com a IA ligada, o texto necessário para gerar a resposta é **enviado ao provedor**, sob os termos e a política de privacidade dele. Para não enviar dados de pacientes a terceiros, use um modelo local (Ollama) ou deixe a IA desligada.
 - A IA pode errar. Ela não faz diagnóstico nem prescrição; em assunto de saúde ela passa a conversa para a equipe.
 
 ## 5. Pagamentos e Pix
 
-O Pulso gera cobranças Pix com a chave que a clínica informar. Ele **não** processa, intermedeia nem guarda dinheiro. Confira sempre no extrato do banco.
+O ClinicFlow gera cobranças Pix com a chave que a clínica informar. Ele **não** processa, intermedeia nem guarda dinheiro. Confira sempre no extrato do banco.
 
 ## 6. Tabelas públicas
 
@@ -42,7 +42,7 @@ CID-10, SIGTAP, CBO e municípios vêm de bases públicas do DATASUS e do IBGE. 
 
 ## 7. Uso proibido
 
-Não use o Pulso para:
+Não use o ClinicFlow para:
 
 - vender, ceder ou usar dados de pacientes para propaganda sem base legal;
 - spam ou mensagens para quem não pediu;
@@ -52,7 +52,7 @@ Não use o Pulso para:
 
 ## 8. Limitação de responsabilidade
 
-Na extensão permitida pela lei, o autor e os contribuidores **não respondem** por perda de dados, vazamento causado por instalação mal protegida, decisões clínicas, bloqueio de números, multas, lucros cessantes, custos de API ou qualquer dano decorrente do uso ou da impossibilidade de uso do Pulso.
+Na extensão permitida pela lei, o autor e os contribuidores **não respondem** por perda de dados, vazamento causado por instalação mal protegida, decisões clínicas, bloqueio de números, multas, lucros cessantes, custos de API ou qualquer dano decorrente do uso ou da impossibilidade de uso do ClinicFlow.
 
 ## 9. Mudanças
 
@@ -60,8 +60,8 @@ Estes termos podem ser atualizados junto com o projeto. A versão em vigor é a 
 
 ## 10. Contato
 
-Dúvidas: [@mongarde_ no X](https://x.com/mongarde_).
+Dúvidas: [nexium.app.br](https://nexium.app.br).
 
 ---
 
-*Este texto é um modelo para projetos de código aberto e não substitui orientação jurídica. Se a sua clínica vai operar o Pulso com dados reais de pacientes, consulte um advogado de proteção de dados.*
+*Este texto é um modelo para projetos de código aberto e não substitui orientação jurídica. Se a sua clínica vai operar o ClinicFlow com dados reais de pacientes, consulte um advogado de proteção de dados.*

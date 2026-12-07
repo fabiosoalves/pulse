@@ -1,4 +1,4 @@
-# Pulso — Blueprint de Produto (Método Alex Hormozi)
+# ClinicFlow — Blueprint de Produto (Método Alex Hormozi)
 
 ## A Dor Real (Zero Jargão Genérico)
 
@@ -18,7 +18,7 @@ $$\text{Valor} = \frac{\text{Resultado dos Sonhos} \times \text{Probabilidade Pe
 - **Tempo de Espera → 60 segundos:** `npm start` sobe tudo com SQLite nativo (sem Docker/Postgres obrigatório), já pronto com 2 clínicas demonstrativas e 1 clique para personalizar.
 - **Esforço → Mínimo:** Tudo integrado num único servidor (Landing Page + Agendamento + Pix + Pré-Triagem + TV de Recepção + CRM Kanban + Prontuário + Radar de Recuperação + Financeiro).
 
-## Como o Pulso Faz Dinheiro de Verdade
+## Como o ClinicFlow Faz Dinheiro de Verdade
 
 1. **Para a Clínica:** Elimina R$ 300–800/mês de 3 SaaS desconectados e salva R$ 5.000–30.000/mês em faltas evitadas + orçamentos e retornos recuperados.
 2. **Para Devs e Agências (Modo Agência):** Instala 1 instância na VPS, clona uma **Clínica-Demo** com o nome do prospect em 30 segundos (mesma mecânica de ouro do `garimpo`), mostra funcionando ao vivo no celular do doutor e vende por **R$ 1.500–3.000 de setup + R$ 297–597/mês**.

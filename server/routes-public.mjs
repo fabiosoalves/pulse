@@ -8,6 +8,7 @@ import {
   normalizePhoneDigits,
   safeJsonParse,
 } from "./db.mjs";
+import { createRateLimiter } from "./auth.mjs";
 import { generateAppointmentIcs } from "./ics.mjs";
 import { generatePixQr } from "./pix.mjs";
 import { dispatchWebhookEvent } from "./webhooks.mjs";
@@ -440,7 +441,7 @@ function loadAppointmentByToken(db, token, tokenColumn = "confirm_token") {
     .get(token);
 }
 
-export function createPublicRouter(db) {
+export function createPublicRouter(db, { bookingLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, maxAttempts: 30 }) } = {}) {
   const router = express.Router();
 
   // Lista publica de clinicas (para switcher ou descoberta)
@@ -549,6 +550,14 @@ export function createPublicRouter(db) {
   // Agendamento direto com sinal Pix + tokens unicos + webhook
   router.post("/clinic/:slug/book", async (req, res, next) => {
     try {
+      // Freio de abuso: quem agenda sem parar (por IP) não enche a agenda nem manda lembretes para telefones alheios.
+      const bookingKey = `book:${req.ip}`;
+      const gate = bookingLimiter.check(bookingKey);
+      if (!gate.allowed) {
+        res.setHeader("Retry-After", String(gate.retryAfterSec));
+        return res.status(429).json({ error: "Muitos agendamentos seguidos. Tente de novo mais tarde.", code: "RATE_LIMITED" });
+      }
+      bookingLimiter.hit(bookingKey);
       const clinic = findClinicBySlugOrDefault(db, req.params.slug);
       if (!clinic) {
         return res.status(404).json({ error: "Clinica nao encontrada.", code: "CLINIC_NOT_FOUND" });

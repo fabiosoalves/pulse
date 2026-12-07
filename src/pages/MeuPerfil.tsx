@@ -49,7 +49,7 @@ const iniciais = (n: string) =>
     .join("");
 
 /**
- * Meu perfil: quem é você no Pulso. Foto (quem atende: a mesma do site), dados,
+ * Meu perfil: quem é você no ClinicFlow. Foto (quem atende: a mesma do site), dados,
  * o cadastro do consultório com prévia de como aparece no site, tema e segurança.
  */
 export const MeuPerfil: React.FC<{ theme: "light" | "dark"; onToggleTheme: () => void; onSaved?: () => void }> = ({ theme, onToggleTheme, onSaved }) => {
@@ -338,7 +338,7 @@ export const MeuPerfil: React.FC<{ theme: "light" | "dark"; onToggleTheme: () =>
                 <ClinicIcon name="shieldCheck" tone="menta" />
                 <div>
                   <h2>Segurança</h2>
-                  <p>Esqueceu o Pulso aberto em outro computador?</p>
+                  <p>Esqueceu o ClinicFlow aberto em outro computador?</p>
                 </div>
               </header>
               <button type="button" className="btn btn-secondary btn-sm mp2-out" onClick={() => void sairDeTudo()}>

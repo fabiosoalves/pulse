@@ -1,6 +1,6 @@
 import { readVerComo } from "./ver-como";
 /* ==========================================================================
-   Pulso — Cliente HTTP Tipado (Publico, Auth, Admin, Growth e DATASUS/SUS)
+   ClinicFlow — Cliente HTTP Tipado (Publico, Auth, Admin, Growth e DATASUS/SUS)
    ========================================================================== */
 
 export class ApiError extends Error {
@@ -1177,6 +1177,30 @@ export interface ContractPayer {
   serviceIds: string[];
 }
 
+export type ReminderSettings = {
+  enabled: boolean;
+  dayBefore: boolean;
+  twoHours: boolean;
+  askConfirmation: boolean;
+  sendFromHour: number;
+  sendToHour: number;
+  dayBeforeText: string;
+  twoHoursText: string;
+  askText: string;
+  confirmedReply: string;
+  declinedReply: string;
+};
+
+export type ReminderLog = {
+  kind: string;
+  status: string;
+  error: string | null;
+  sentAt: string | null;
+  reply: string | null;
+  startsAt: string;
+  patientName: string;
+};
+
 async function request<T>(
   path: string,
   options: {
@@ -1680,6 +1704,12 @@ export const api = {
       }),
   },
 
+  lembretes: {
+    get: () => request<{ settings: ReminderSettings; recent: ReminderLog[] }>("/api/admin/lembretes"),
+    save: (settings: ReminderSettings) =>
+      request<{ settings: ReminderSettings }>("/api/admin/lembretes", { method: "PUT", body: settings }),
+  },
+
   whatsapp: {
     status: () => request<WaStatus>("/api/admin/whatsapp/status"),
     simular: (body: { text?: string; reset?: boolean }) =>
@@ -1731,7 +1761,7 @@ export const api = {
       request<WaTeam>(`/api/admin/whatsapp/departments/${encodeURIComponent(id)}`, { method: "PUT", body }),
     deleteDepartment: (id: string) =>
       request<WaTeam>(`/api/admin/whatsapp/departments/${encodeURIComponent(id)}`, { method: "DELETE" }),
-    /** Radar de Recuperação: manda pela conversa do Pulso e anota o contato. 502 = ficou na conversa sem sair. */
+    /** Radar de Recuperação: manda pela conversa do ClinicFlow e anota o contato. 502 = ficou na conversa sem sair. */
     recoverySend: (body: {
       patientId: string;
       queueType: string;

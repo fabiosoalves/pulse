@@ -1,6 +1,6 @@
 # Contexto Consolidado, Histórico e Auditorias
 
-Este documento preserva todo o histórico de construção, decisões técnicas, correções de auditoria e estado real do repositório **Pulso**.
+Este documento preserva todo o histórico de construção, decisões técnicas, correções de auditoria e estado real do repositório **ClinicFlow**.
 
 ---
 
@@ -8,7 +8,7 @@ Este documento preserva todo o histórico de construção, decisões técnicas, 
 
 | Commit | Marco | Resumo |
 | --- | --- | --- |
-| `8063952` | `M00` | Fundação do Pulso, Design System base, roadmap de 22 ciclos e ativos clínicos. |
+| `8063952` | `M00` | Fundação do ClinicFlow, Design System base, roadmap de 22 ciclos e ativos clínicos. |
 | `c3df3d1` | `M01` | Banco SQLite multi-clínica, seed realista, Pix EMVCo/CRC16 e gerador ICS. |
 | `fb4cc0e` | Escopo | Inclusão do pilar DATASUS SIA-SUS, Diff mensal, Anti-Glosa e Prefeituras. |
 | `936437c` | `M02` | Servidor Express 5, autenticação segura (`HttpOnly`) e API pública de agendamento. |
@@ -19,7 +19,7 @@ Este documento preserva todo o histórico de construção, decisões técnicas, 
 | `3ca7bb9` | `M07` | Landing Page pública Clinical com copy Hormozi e 3 paletas curadas. |
 | `7b1ac3f` | `M08` | Widget de agendamento em 4 passos com sinal Pix EMVCo e download `.ics`. |
 | `89db472` | `M09` | Portal público do paciente (`/confirmar`, `/triagem`, `/p/:token`). |
-| `f0b685e` | `M10` | Tela 1 Admin: Raio-X de Sangria & Pulso do Dia. |
+| `f0b685e` | `M10` | Tela 1 Admin: Raio-X de Sangria & ClinicFlow do Dia. |
 | `45ce63c` | `M11` | Tela 2 Admin: Agenda Blindada (Dia/Semana), Sala de Espera ao vivo, encaixes e bloqueios. |
 | `d7f7785` | `M12`–`M22` | Conclusão completa: Modo TV por Voz, CRM + Prontuário CID-10/SIGTAP, Radar Hormozi, Radar SUS, Financeiro, Estúdio, Agência, Pedágio, Onboarding, Bundle Splitting, Testes (10/10) e empacotamento open-source (`Dockerfile`, instaladores, `README.md`). |
 | `675877a` | Polish 1 | Alinhamento de componentes de `M13`–`M18` e correção dos campos reais do Diff SUS (`oldCents` → `newCents`, `pctChange`). |

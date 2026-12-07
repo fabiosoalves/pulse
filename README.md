@@ -1,55 +1,20 @@
-<p align="center"><a href="#bugs-e-prs"><img src="https://img.shields.io/badge/%F0%9F%90%9E%20Bugs%20e%20PRs-leia%20antes%20de%20abrir-ef4444?style=for-the-badge" alt="Bugs e PRs: leia antes de abrir"></a></p>
+# ClinicFlow
 
-> [!IMPORTANT]
-> **Atualização de segurança (05/12/2026).** Se você baixou o Pulso antes e o `git pull` der erro, rode uma vez dentro da pasta:
-> ```
-> git fetch origin
-> git reset --hard origin/main
-> ```
-> Atenção: isso descarta alterações que você tenha feito no código. Depois disso o `git pull` volta a funcionar normalmente.
+**Sistema para clínicas da Nexium.** Agenda com sinal no Pix, recepção com caixa, prontuário, WhatsApp com IA e lembretes de consulta, financeiro, CRM e o site da clínica no mesmo lugar.
 
-<div align="center">
+> ClinicFlow é baseado no [Pulso](https://github.com/matheusmongarde/pulse), de Matheus Mongarde, distribuído sob a licença MIT (veja [LICENSE](./LICENSE)). O aviso de copyright original foi mantido, como a licença exige.
 
-<img src="docs/assets/pulsinho.png" width="112" alt="Pulsinho, o mascote do Pulso" />
+## Novidades do ClinicFlow
 
-# Pulso
-
-**Sistema para clínicas. Grátis, aberto e rodando no seu PC ou VPS.**
-
-Agenda com sinal no Pix, recepção com caixa, prontuário com corpo 3D, WhatsApp com IA, financeiro, CRM e o site da clínica no mesmo lugar, sem mensalidade.
-
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e?style=flat-square)](./LICENSE)
-[![Node 22.13+](https://img.shields.io/badge/node-22.13%2B-3b82f6?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![React 19](https://img.shields.io/badge/react-19-4f46e5?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![Pix](https://img.shields.io/badge/Pix-QR%20na%20hora-32BCAD?style=flat-square&logo=pix&logoColor=white)](#recepção-e-caixa)
-[![Open source](https://img.shields.io/badge/open%20source-0800-1f56ff?style=flat-square)](#)
-
-<br />
-
-<a href="#instalação-rápida"><img src="https://img.shields.io/badge/%E2%AC%87%20Como%20instalar-1f56ff?style=for-the-badge" alt="Como instalar" height="44" /></a>
-&nbsp;
-<a href="https://x.com/mongarde_"><img src="https://img.shields.io/badge/Siga%20no%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Seguir @mongarde_ no X" height="44" /></a>
-
-<br /><br />
-
-<img src="docs/post-x/pulso-x.jpg" alt="Pulso: sistema para clínicas, grátis e de código aberto" width="100%" />
-
-</div>
-
-## 🚧 Pedágio
-
-O Pulso é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
-
-- [ ] [Seguir o @mongarde_ no X](https://x.com/mongarde_)
-- [ ] [Visitar o deidegraca.com.br](https://deidegraca.com.br)
-- [ ] ⭐ Dar uma estrela aqui no Pulso
+- **Lembretes de consulta pelo WhatsApp:** aviso 1 dia e 2 horas antes, com pedido de confirmação. O paciente responde SIM e a consulta fica confirmada; responde NÃO e a conversa vai para a equipe remarcar. Fica desligado até a gestão ligar em **Conexões → Lembretes de consulta**.
+- **Marca própria:** sem o módulo Pedágio e sem o mascote do projeto original.
 
 ## Instalação rápida
 
 **Mac ou Linux:**
 
 ```bash
-git clone https://github.com/matheusmongarde/pulse.git
+git clone https://github.com/fabiosoalves/pulse.git
 cd pulse
 ./instalar.sh
 npm start
@@ -58,7 +23,7 @@ npm start
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/matheusmongarde/pulse.git
+git clone https://github.com/fabiosoalves/pulse.git
 cd pulse
 powershell -ExecutionPolicy Bypass -File instalar.ps1
 npm start
@@ -72,7 +37,7 @@ Quer só dar uma olhada antes? Abra <http://127.0.0.1:4320/admin?demo> e entre n
 
 - **05/12/2026 · LGPD.** Termos de uso e aviso de privacidade (com link no agendamento, na triagem e no login), **Baixar dados** e **Remover** na ficha do paciente (quem já foi atendido é arquivado e o prontuário fica guardado 20 anos) e consentimento da triagem que não vem mais marcado.
 - **05/12/2026 · Correção de segurança, atualize.** ⚠️ O agendamento pelo site não mexe mais na ficha de quem já é paciente (antes, quem sabia o telefone trocava o nome e via CPF, alergias e remédios no link da triagem). A triagem agora só **soma** alergias e remédios, nunca apaga. A recepção não recebe dado clínico nem na resposta de quando salva a ficha. Os links que vão para o paciente usam o endereço da clínica, não o que vem no pedido (configure `PULSO_PUBLIC_URL` no servidor). Só o dono cria ou tira alguém da gestão. E a **TV da recepção agora abre com um código**: clique em **TV** no painel e use o endereço que aparece (termina em `?k=...`) no aparelho da recepção.
-- **05/12/2026 · Primeira versão. 🫀** O Pulso sai do forno: agenda com sinal no Pix, recepção que recebe no Pix (QR na hora), no dinheiro (com troco) ou no cartão e fecha o caixa do dia, fila com chamada na TV por voz, prontuário com CID-10, SIGTAP e corpo 3D com zoom onde você aponta, WhatsApp com IA, financeiro, CRM, relatórios, contratos, Radar SUS e o site da clínica. Vem muito mais por aí.
+- **05/12/2026 · Primeira versão. 🫀** O ClinicFlow sai do forno: agenda com sinal no Pix, recepção que recebe no Pix (QR na hora), no dinheiro (com troco) ou no cartão e fecha o caixa do dia, fila com chamada na TV por voz, prontuário com CID-10, SIGTAP e corpo 3D com zoom onde você aponta, WhatsApp com IA, financeiro, CRM, relatórios, contratos, Radar SUS e o site da clínica. Vem muito mais por aí.
 
 ## Sobre
 
@@ -115,13 +80,28 @@ A recepcionista recebe direto na fila do dia, em **Atendimentos**. Todo paciente
 
 | Forma | Como funciona |
 | --- | --- |
-| **Pix** | O Pulso gera o QR e o copia e cola na hora, com a chave Pix da clínica e o valor certo. O paciente paga, cai direto na conta da clínica, e a recepção confirma em **Pix caiu, confirmar**. Se ele pagar a chave sem o QR, é só escolher Pix e confirmar. |
-| **Dinheiro** | Informe quanto o paciente entregou e o Pulso mostra o troco. |
+| **Pix** | O ClinicFlow gera o QR e o copia e cola na hora, com a chave Pix da clínica e o valor certo. O paciente paga, cai direto na conta da clínica, e a recepção confirma em **Pix caiu, confirmar**. Se ele pagar a chave sem o QR, é só escolher Pix e confirmar. |
+| **Dinheiro** | Informe quanto o paciente entregou e o ClinicFlow mostra o troco. |
 | **Débito ou crédito** | Passou na maquininha, confirma. |
 
 Ao lado da fila fica o **Caixa de hoje**: o total do dia e quanto entrou em dinheiro, Pix, débito e crédito. O dinheiro é o que tem que estar na gaveta no fim do dia. Relatórios, despesas e repasse ficam com a gestão.
 
 A chave Pix da clínica é cadastrada pela gestão em **Estúdio do Site**. Sem ela, o botão de gerar QR avisa o que falta.
+
+## Backup automático para o Cloudflare R2
+
+Uma cópia por dia (padrão 3h, horário de Brasília) do banco, dos exames e das mídias, **cifrada no servidor antes de sair**. Sem a senha ninguém lê o backup, nem a Cloudflare. Fica desligado até você preencher as variáveis:
+
+| Variável | Para quê |
+| --- | --- |
+| `PULSO_BACKUP_ENDPOINT` | Endereço S3 do R2: `https://SEU_ACCOUNT_ID.r2.cloudflarestorage.com`. |
+| `PULSO_BACKUP_BUCKET` | Nome do bucket. |
+| `PULSO_BACKUP_ACCESS_KEY_ID` / `PULSO_BACKUP_SECRET_ACCESS_KEY` | Token de API do R2 com permissão de leitura e escrita só nesse bucket. |
+| `PULSO_BACKUP_PASSPHRASE` | Senha que cifra o backup. **Guarde fora do servidor: sem ela não há como restaurar.** |
+| `PULSO_BACKUP_PREFIX` | Pasta da clínica no bucket (use um nome diferente para cada clínica). Padrão `clinicflow`. |
+| `PULSO_BACKUP_RETENTION_DAYS` / `PULSO_BACKUP_HOUR` | Quantos dias guardar (30) e a hora do backup (3). |
+
+Para fazer um backup agora ou restaurar, no servidor: `node scripts/backup-r2.mjs agora`, `node scripts/backup-r2.mjs listar` e `node scripts/backup-r2.mjs restaurar CHAVE ARQUIVO_DE_SAIDA`. Restaure o banco com o servidor parado. A chave de criptografia dos segredos (`data/`) não vai no backup: guarde uma cópia à parte.
 
 ## Tecnologias
 
@@ -134,14 +114,14 @@ A chave Pix da clínica é cadastrada pela gestão em **Estúdio do Site**. Sem 
 
 - Node.js 22.13 ou superior (recomendado: a versão LTS).
 - npm (vem junto com o Node).
-- Para WhatsApp, IA e outras integrações, as contas e chaves de cada serviço, configuradas dentro do Pulso.
+- Para WhatsApp, IA e outras integrações, as contas e chaves de cada serviço, configuradas dentro do ClinicFlow.
 
 ## Instalação e execução
 
 Com o instalador (instala as dependências e gera a interface):
 
 ```bash
-git clone https://github.com/matheusmongarde/pulse.git
+git clone https://github.com/fabiosoalves/pulse.git
 cd pulse
 ./instalar.sh        # no Windows: powershell -ExecutionPolicy Bypass -File instalar.ps1
 npm start
@@ -168,7 +148,7 @@ docker run -d --name pulso --restart unless-stopped -p 4320:4320 -v pulso-data:/
 
 Abra <http://127.0.0.1:4320/admin>. Para parar e iniciar de novo: `docker stop pulso` e `docker start pulso`. Os dados continuam no volume `pulso-data`.
 
-**No Dokploy:** crie um serviço do tipo **Application**, escolha **GitHub** como fonte e informe `https://github.com/matheusmongarde/pulse`. O Dokploy acha o `Dockerfile` sozinho. Coloque a porta do container `4320`, ligue um domínio com HTTPS pelo proxy da plataforma e adicione um volume persistente com destino **`/app/data`**.
+**No Dokploy:** crie um serviço do tipo **Application**, escolha **GitHub** como fonte e informe `https://github.com/fabiosoalves/pulse`. O Dokploy acha o `Dockerfile` sozinho. Coloque a porta do container `4320`, ligue um domínio com HTTPS pelo proxy da plataforma e adicione um volume persistente com destino **`/app/data`**.
 
 - **`/app/data` é obrigatório:** é ali que ficam o banco, a chave de criptografia, a sessão do WhatsApp, fotos, exames e anexos. Sem o volume, tudo some a cada deploy.
 - **Crie sua conta logo depois do deploy.** Em produção, a primeira conta pede o **código de instalação** que aparece no log do servidor ao iniciar (ou o valor de `PULSO_SETUP_TOKEN`).
@@ -176,14 +156,14 @@ Abra <http://127.0.0.1:4320/admin>. Para parar e iniciar de novo: `docker stop p
 
 ### Num servidor (VPS), use um domínio com HTTPS
 
-Coloque um proxy com HTTPS na frente: o do Dokploy ou Coolify, Caddy (`seu-dominio { reverse_proxy 127.0.0.1:4320 }`) ou Nginx com Let's Encrypt. Se o proxy estiver em outra máquina, informe-o em `PULSO_TRUST_PROXY`. Com `NODE_ENV=production` o Pulso desliga a demonstração, fecha o CORS e passa a pedir o código de instalação.
+Coloque um proxy com HTTPS na frente: o do Dokploy ou Coolify, Caddy (`seu-dominio { reverse_proxy 127.0.0.1:4320 }`) ou Nginx com Let's Encrypt. Se o proxy estiver em outra máquina, informe-o em `PULSO_TRUST_PROXY`. Com `NODE_ENV=production` o ClinicFlow desliga a demonstração, fecha o CORS e passa a pedir o código de instalação.
 
 | Variável | Para quê |
 | --- | --- |
 | `PORT` / `HOST` | Porta (padrão `4320`) e endereço (padrão `127.0.0.1`; no Docker, `0.0.0.0`). |
 | `NODE_ENV=production` | Modo produção: sem demo, CORS fechado e código de instalação. |
 | `PULSO_SETUP_TOKEN` | Código de instalação fixo (senão um aleatório sai no log). |
-| `PULSO_PUBLIC_URL` | Endereço da clínica na internet (ex.: `https://pulso.suaclinica.com.br`). É ele que vai nos links de confirmação, triagem e Pix. Sem ela, o Pulso usa o endereço por onde a equipe entrou no painel. |
+| `PULSO_PUBLIC_URL` | Endereço da clínica na internet (ex.: `https://pulso.suaclinica.com.br`). É ele que vai nos links de confirmação, triagem e Pix. Sem ela, o ClinicFlow usa o endereço por onde a equipe entrou no painel. |
 | `PULSO_TRUST_PROXY` | Proxy reverso confiável (ex.: `1`, `loopback`, `10.0.0.0/8`). |
 | `PULSO_DEMO=1` ou `0` | Liga ou desliga a clínica de demonstração. |
 
@@ -203,7 +183,7 @@ npm run dev
 
 ## Primeiro acesso
 
-Na primeira vez que abre o painel, o Pulso pede a conta de quem manda na clínica e depois guia o primeiro acesso, passo a passo:
+Na primeira vez que abre o painel, o ClinicFlow pede a conta de quem manda na clínica e depois guia o primeiro acesso, passo a passo:
 
 1. **Clínica:** nome, especialidade, WhatsApp e endereço.
 2. **Horário:** dias e horas de atendimento.
@@ -215,7 +195,7 @@ Dá para pular e voltar depois. Recepção, enfermagem e profissionais entram co
 
 ### Esqueceu a senha?
 
-No computador ou servidor onde o Pulso roda, na pasta do projeto:
+No computador ou servidor onde o ClinicFlow roda, na pasta do projeto:
 
 ```bash
 node scripts/usuario.mjs --email voce@clinica.com --senha 'SenhaNovaForte!2026'
@@ -259,7 +239,7 @@ data/                   Banco local, chaves e arquivos (nunca vai para o git)
 
 ## LGPD, termos e privacidade
 
-Dados de saúde são **dados sensíveis** pela LGPD. A clínica que instala o Pulso é a controladora deles. O que o Pulso já faz por ela:
+Dados de saúde são **dados sensíveis** pela LGPD. A clínica que instala o ClinicFlow é a controladora deles. O que o ClinicFlow já faz por ela:
 
 - **Aviso de privacidade pronto** para o paciente, em [`/privacidade.html`](./POLITICA-DE-PRIVACIDADE.md), com link no agendamento, na triagem e no login. Troque os campos entre colchetes pelos dados da sua clínica.
 - **[Termos de uso](./TERMOS-DE-USO.md)** do software, em `/termos-de-uso.html`.
@@ -281,11 +261,10 @@ Dados de saúde são **dados sensíveis** pela LGPD. A clínica que instala o Pu
 
 ## Projeto
 
-Pulso é desenvolvido por [Matheus Mongarde](https://github.com/matheusmongarde).
+ClinicFlow é mantido pela Nexium e baseado no Pulso, desenvolvido por [Matheus Mongarde](https://github.com/matheusmongarde) (MIT).
 
 ### Créditos
 
-- Mascote feito com o [Open Bot Avatar](https://github.com/DominikScholz/open-bot-avatar) (MIT).
 - Modelo 3D do corpo: *Écorché*, licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (veja `public/anatomia`).
 - Tabelas SIGTAP, CID-10 e municípios: dados públicos do DATASUS e do IBGE.
 

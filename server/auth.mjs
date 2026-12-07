@@ -572,7 +572,7 @@ export function createRequireApiKey(db, requiredScope = "read") {
  */
 /**
  * Equipe de demonstração: uma pessoa de cada acesso na clínica demo, para ver o
- * Pulso como a recepção, a enfermagem e o médico veem. Não têm senha conhecida
+ * ClinicFlow como a recepção, a enfermagem e o médico veem. Não têm senha conhecida
  * (senha aleatória): só entram pelo botão da demo, e só com o modo demo ligado.
  */
 export const DEMO_TEAM = {

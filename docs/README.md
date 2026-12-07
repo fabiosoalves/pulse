@@ -1,12 +1,12 @@
-# Documentação do Pulso
+# Documentação do ClinicFlow
 
-Bem-vindo à central de documentação e contexto completo do **Pulso** — sistema open-source (MIT), local-first, para clínicas particulares e clínicas credenciadas a Prefeituras/SUS.
+Bem-vindo à central de documentação e contexto completo do **ClinicFlow** — sistema open-source (MIT), local-first, para clínicas particulares e clínicas credenciadas a Prefeituras/SUS.
 
 ## Mapa da Documentação
 
 | Documento | O que você encontra |
 | --- | --- |
-| [VISAO-DO-PRODUTO.md](./VISAO-DO-PRODUTO.md) | O que é o Pulso, dores reais que resolve (método Hormozi), pilares do produto e modelos de uso (Clínica, Agência, Open-Source). |
+| [VISAO-DO-PRODUTO.md](./VISAO-DO-PRODUTO.md) | O que é o ClinicFlow, dores reais que resolve (método Hormozi), pilares do produto e modelos de uso (Clínica, Agência, Open-Source). |
 | [MODULOS-E-TELAS.md](./MODULOS-E-TELAS.md) | Explicação detalhada de cada tela pública e das 9 telas do Painel Admin, fluxos ponta a ponta e prints reais. |
 | [ARQUITETURA-E-API.md](./ARQUITETURA-E-API.md) | Stack técnica, estrutura de pastas, bancos SQLite, Pix EMVCo/CRC16, ICS, catálogo completo de endpoints REST, API v1 e Webhooks HMAC. |
 | [DATASUS-E-SUS.md](./DATASUS-E-SUS.md) | Como funciona o motor oficial do SIA-SUS/DATASUS, leitura segura de `BDSIA*.exe`, Diff mensal, Validador Anti-Glosa BPA/APAC e Simulador de Prefeituras. |

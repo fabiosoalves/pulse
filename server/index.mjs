@@ -7,13 +7,15 @@ import cors from "cors";
 import express from "express";
 import { createActiveClinicMiddleware, createAuthRouter, createRateLimiter, createRequireAuth, hardenInstallation } from "./auth.mjs";
 import { createClinicalRedactor, createFilaRouter } from "./fila.mjs";
-import { backfillClinicMembers, getDb, openDatabase } from "./db.mjs";
+import { backfillClinicMembers, DEFAULT_DB_PATH, getDb, openDatabase } from "./db.mjs";
 import { createAdminRouter } from "./routes-admin.mjs";
 import { createGrowthAdminRouter, createPublicApiV1Router } from "./routes-growth.mjs";
 import { createPublicRouter } from "./routes-public.mjs";
 import { createSusAdminRouter } from "./routes-sus.mjs";
 import { createWhatsAppAdminRouter, createWhatsAppWebhookRouter } from "./routes-whatsapp.mjs";
 import { createWhatsAppService } from "./whatsapp.mjs";
+import { createRemindersRouter, createRemindersService } from "./lembretes.mjs";
+import { createBackupService } from "./backup-r2.mjs";
 import { createAiService } from "./ai.mjs";
 import { createAtendimentoService } from "./atendimento.mjs";
 import { seedDatabase } from "./seed.mjs";
@@ -56,6 +58,8 @@ export function createApp({
   ensureMidiaSchema(db);
   hardenInstallation(db, { log: silent ? {} : console });
   const wa = createWhatsAppService(db, { ...(whatsappDir ? { dataDir: whatsappDir } : {}), log: silent ? {} : console });
+  // Antes da IA: o lembrete trata o "SIM"/"NÃO" do paciente primeiro e deixa a conversa em pausa para a IA.
+  const reminders = createRemindersService(db, wa, { log: silent ? {} : console });
   const ai = createAiService(db, wa, { log: silent ? {} : console });
   const team = createAtendimentoService(db, wa, { ai });
 
@@ -114,6 +118,7 @@ export function createApp({
   );
   app.use("/api/admin/primeiro-acesso", createPrimeiroAcessoRouter(db));
   app.use("/api/admin/whatsapp", createWhatsAppAdminRouter(db, wa, ai, team));
+  app.use("/api/admin/lembretes", createRemindersRouter(db, reminders));
   app.use("/api/admin", createAdminRouter(db));
   app.use("/api/admin", createGrowthAdminRouter(db));
   app.use("/api/admin", createGestaoRouter(db));
@@ -157,7 +162,7 @@ export function createApp({
     const indexHtml = path.join(DIST_DIR, "index.html");
     if (fs.existsSync(indexHtml)) {
       // Página pública da clínica: o título e a prévia do link já saem com o nome da clínica
-      // (não "Pulso"). O painel (/admin) continua com o nome do sistema.
+      // (não "ClinicFlow"). O painel (/admin) continua com o nome do sistema.
       // Relê o index.html quando o build muda (sem reiniciar o servidor).
       let htmlCache = { mtime: 0, text: "" };
       const lerHtml = () => {
@@ -188,9 +193,9 @@ export function createApp({
     app.get("/", (_req, res) => {
       res.status(200).type("text/html; charset=utf-8").send(`<!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>Pulso API</title></head>
+<head><meta charset="utf-8"><title>ClinicFlow API</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:600px;margin:48px auto;padding:0 20px;color:#111318;">
-  <h1>Pulso · Servidor ativo</h1>
+  <h1>ClinicFlow · Servidor ativo</h1>
   <p>A API esta rodando na porta 4320. Compile a interface com <code>npm run build</code> ou rode <code>npm run dev</code>.</p>
   <p><a href="/api/health">/api/health</a> · <a href="/api/public/clinic/dra-helena-vilar">/api/public/clinic/dra-helena-vilar</a></p>
 </body>
@@ -217,16 +222,20 @@ export function createApp({
     return res.status(status).type("text/plain").send("Erro interno no servidor.");
   });
 
-  return { app, db, wa, ai, team };
+  return { app, db, wa, ai, team, reminders };
 }
 
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirectRun) {
   const port = Number(process.env.PORT || 4320);
   const host = process.env.HOST || "127.0.0.1";
-  const { app, wa } = createApp();
+  const { app, wa, reminders, db } = createApp();
   app.listen(port, host, () => {
-    console.log(`Pulso rodando em http://${host}:${port}`);
+    console.log(`ClinicFlow rodando em http://${host}:${port}`);
     wa.resumeSavedSessions().catch(() => {});
+    reminders.start();
+    // Backup diário cifrado para o R2: só liga se as variáveis PULSO_BACKUP_* estiverem preenchidas.
+    const backup = createBackupService(db, { dataDir: path.dirname(path.resolve(process.env.PULSO_DB_PATH || DEFAULT_DB_PATH)) });
+    backup.start();
   });
 }

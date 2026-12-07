@@ -2,7 +2,7 @@
 
 Última atualização: 5 de dezembro de 2026
 
-Este aviso explica como a clínica que te atende usa os seus dados quando você marca uma consulta, preenche a triagem ou é atendido. A clínica usa o **Pulso**, um sistema de código aberto que roda nos computadores dela. Quem fez o Pulso **não recebe nem vê** os seus dados.
+Este aviso explica como a clínica que te atende usa os seus dados quando você marca uma consulta, preenche a triagem ou é atendido. A clínica usa o **ClinicFlow**, um sistema de código aberto que roda nos computadores dela. Quem fez o ClinicFlow **não recebe nem vê** os seus dados.
 
 > **Para a clínica:** este é um modelo. Troque os campos entre colchetes, como [nome da clínica] e [contato], pelos seus dados e revise com o seu advogado. A versão que o paciente vê fica em `public/privacidade.html`.
 
@@ -48,7 +48,7 @@ A recepção vê cadastro, agenda e pagamento, **mas não vê o prontuário**. E
 
 Você pode pedir à clínica, a qualquer momento (LGPD, art. 18):
 
-- confirmação de que ela tem dados seus e **uma cópia deles** (a clínica gera o arquivo no Pulso);
+- confirmação de que ela tem dados seus e **uma cópia deles** (a clínica gera o arquivo no ClinicFlow);
 - **correção** de dado errado ou desatualizado;
 - **saída do cadastro**: se você já foi atendido, a ficha é arquivada e o prontuário fica guardado pelo prazo da lei; o resto deixa de ser usado;
 - saber com quem os dados foram compartilhados;
