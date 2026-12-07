@@ -419,7 +419,7 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
   // Envio
   // -------------------------------------------------------------------------
 
-  async function sendViaProvider(clinicId, contact, text, { typing = false } = {}) {
+  async function sendViaProvider(clinicId, contact, text, { typing = false, template = null } = {}) {
     const provider = getConnection(clinicId).provider;
     const digits = digitsOnly(contact.phone);
     const cfg = getProviderConfig(clinicId, provider);
@@ -438,18 +438,43 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
 
       if (provider === "meta") {
         if (!cfg.phoneNumberId || !cfg.token) return { sent: false, reason: "API oficial não configurada." };
-        const resp = await fetch(
-          `https://graph.facebook.com/v21.0/${encodeURIComponent(cfg.phoneNumberId)}/messages`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
-            body: JSON.stringify({
+        // Fora da janela de 24h a Meta só aceita modelo (template) aprovado; dentro dela, texto livre.
+        const payload = template?.name
+          ? {
+              messaging_product: "whatsapp",
+              recipient_type: "individual",
+              to: digits,
+              type: "template",
+              template: {
+                name: String(template.name),
+                language: { code: String(template.language || "pt_BR") },
+                components: template.params?.length
+                  ? [
+                      {
+                        type: "body",
+                        parameters: template.params.map((p) => ({
+                          type: "text",
+                          // A Meta recusa parâmetro vazio, com quebra de linha ou muitos espaços seguidos.
+                          text: String(p ?? "").replace(/\s+/g, " ").trim().slice(0, 500) || "-",
+                        })),
+                      },
+                    ]
+                  : [],
+              },
+            }
+          : {
               messaging_product: "whatsapp",
               recipient_type: "individual",
               to: digits,
               type: "text",
               text: { preview_url: false, body: text },
-            }),
+            };
+        const resp = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(cfg.phoneNumberId)}/messages`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
             signal: AbortSignal.timeout(12000),
           },
         );
@@ -509,14 +534,14 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
    * Envia texto para um contato. A mensagem fica na conversa mesmo se o envio falhar
    * (marcada "não enviada", com o motivo), para o atendente ver e tentar de novo.
    */
-  async function sendText(clinicId, contactId, text, { author = "", meta = {}, typing = false, userId = null, silentHuman = false } = {}) {
+  async function sendText(clinicId, contactId, text, { author = "", meta = {}, typing = false, userId = null, silentHuman = false, template = null } = {}) {
     const body = String(text || "").trim().slice(0, 4000);
     if (!body) throw Object.assign(new Error("Mensagem vazia."), { status: 400 });
     const contact = db.prepare("SELECT * FROM wa_contacts WHERE id = ? AND clinic_id = ?").get(contactId, clinicId);
     if (!contact) throw Object.assign(new Error("Conversa não encontrada."), { status: 404 });
     // Atendente (pessoa) respondeu: a IA sai de cena nesta conversa.
     if (author !== "IA" && !silentHuman) fireHook("onHumanReply", { clinicId, contactId: contact.id, userId });
-    const result = await sendViaProvider(clinicId, contact, body, { typing });
+    const result = await sendViaProvider(clinicId, contact, body, { typing, template });
     return insertMessage(clinicId, contact.id, {
       direction: "out",
       author,
@@ -852,6 +877,7 @@ export function createWhatsAppService(db, { dataDir = process.env.PULSO_WHATSAPP
   return {
     setHooks,
     getConnection,
+    getProvider: (clinicId) => getConnection(clinicId).provider,
     getPublicConfig,
     saveConfig,
     setActiveProvider,

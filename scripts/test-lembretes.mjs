@@ -83,3 +83,31 @@ assert.equal(db.prepare("SELECT needs_human FROM wa_contacts WHERE id = ?").get(
 // pergunta comum não é tratada como resposta
 hook({ clinicId, contactId, text: "qual o valor da consulta?", mediaOnly: false });
 console.log("TODOS OS TESTES PASSARAM");
+
+// ---- API oficial da Meta: o aviso sai por modelo aprovado (vale fora da janela de 24h)
+{
+  const sentMeta = [];
+  const hooks2 = [];
+  const wa2 = {
+    setHooks: (h) => hooks2.push(h),
+    getProvider: () => "meta",
+    upsertContact: (cid, { phone, name }) => wa.upsertContact(cid, { phone, name }),
+    sendText: async (cid, contactId, text, opts) => { sentMeta.push({ text, opts }); return { status: "sent" }; },
+  };
+  const svc2 = L.createRemindersService(db, wa2, { log: { error: console.error } });
+  svc2.saveSettings(clinicId, { enabled: true, metaTemplateDayBefore: "lembrete_consulta_1dia", metaTemplateTwoHours: "nome invalido!" });
+  assert.equal(svc2.getSettings(clinicId).metaTemplateTwoHours, "", "nome de modelo inválido vira vazio");
+  const apptC = makeId("apt");
+  const pat2 = makeId("pat");
+  db.prepare("INSERT INTO patients (id, clinic_id, name, phone, created_at, updated_at) VALUES (?,?,?,?,?,?)").run(pat2, clinicId, "João Lima", "(88) 98888-0000", now, now);
+  db.prepare(`INSERT INTO appointments (id, clinic_id, patient_id, professional_id, kind, title, starts_at, ends_at, status, created_at, updated_at)
+    VALUES (?,?,?,?, 'consultation','Consulta', ?, ?, 'scheduled', ?, ?)`).run(apptC, clinicId, pat2, profId, sp(base + 20 * 3600_000), sp(base + 21 * 3600_000), "2026-12-01T00:00:00.000Z", "2026-12-01T00:00:00.000Z");
+  db.prepare("UPDATE appointments SET status='cancelled' WHERE id IN (?, ?)").run(apptId, apptB);
+  assert.equal(await svc2.tick(base), 1);
+  const t = sentMeta.at(-1).opts.template;
+  assert.equal(t.name, "lembrete_consulta_1dia");
+  assert.equal(t.language, "pt_BR");
+  assert.equal(t.params.length, 5);
+  assert.equal(t.params[0], "João");
+  console.log("META (modelo): OK");
+}

@@ -1187,6 +1187,9 @@ export type ReminderSettings = {
   dayBeforeText: string;
   twoHoursText: string;
   askText: string;
+  metaTemplateDayBefore: string;
+  metaTemplateTwoHours: string;
+  metaTemplateLang: string;
   confirmedReply: string;
   declinedReply: string;
 };

@@ -107,6 +107,18 @@ export const LembretesPanel: React.FC<{
           <label className="field-label" htmlFor="lem-h2">Mensagem de 2 horas antes</label>
           <textarea id="lem-h2" className="input" rows={2} maxLength={700} value={settings.twoHoursText} onChange={(e) => set("twoHoursText", e.target.value)} />
         </div>
+        <div className="field">
+          <label className="field-label" htmlFor="lem-t1">Modelo da Meta: 1 dia antes (API oficial)</label>
+          <input id="lem-t1" className="input" maxLength={200} placeholder="ex.: lembrete_consulta_1dia" value={settings.metaTemplateDayBefore} onChange={(e) => set("metaTemplateDayBefore", e.target.value.trim())} />
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="lem-t2">Modelo da Meta: 2 horas antes (API oficial)</label>
+          <input id="lem-t2" className="input" maxLength={200} placeholder="ex.: lembrete_consulta_2h" value={settings.metaTemplateTwoHours} onChange={(e) => set("metaTemplateTwoHours", e.target.value.trim())} />
+          <span className="field-hint">
+            Só para quem usa a API oficial da Meta: fora da janela de 24h ela exige modelo aprovado. Deixe vazio nos outros
+            provedores. As variáveis seguem a ordem descrita no README.
+          </span>
+        </div>
         <div className="wa-config-actions">
           <button type="button" className="btn btn-primary" onClick={() => void save()}>
             <Save size={16} /> Salvar lembretes

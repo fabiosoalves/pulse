@@ -30,6 +30,10 @@ export const REMINDER_DEFAULTS = {
     "Olá, {nome}! Passando para lembrar da sua consulta na {clinica}: {data}, às {hora}, com {profissional}.{pedido}",
   twoHoursText: "Olá, {nome}! Sua consulta na {clinica} é hoje, às {hora}. Te esperamos! {endereco}",
   askText: "\n\nResponda *SIM* para confirmar ou *NÃO* se não puder comparecer.",
+  // API oficial da Meta: nomes dos modelos aprovados (veja o README). Vazio = texto livre.
+  metaTemplateDayBefore: "",
+  metaTemplateTwoHours: "",
+  metaTemplateLang: "pt_BR",
   confirmedReply: "Consulta confirmada, obrigado! Te esperamos. 💙",
   declinedReply: "Tudo bem! Nossa equipe vai falar com você por aqui para encontrar um novo horário.",
 };
@@ -42,6 +46,9 @@ const cleanText = (v, fallback, max = 700) => {
   const s = String(v ?? "").trim().slice(0, max);
   return s || fallback;
 };
+
+/** Nome de modelo da Meta: minúsculas, números e sublinhado. Outra coisa vira vazio (usa texto livre). */
+const templateName = (v) => (/^[a-z0-9_]{1,200}$/.test(String(v || "").trim()) ? String(v).trim() : "");
 
 export function normalizeReminderSettings(raw = {}) {
   const d = REMINDER_DEFAULTS;
@@ -57,6 +64,9 @@ export function normalizeReminderSettings(raw = {}) {
     dayBeforeText: cleanText(raw.dayBeforeText, d.dayBeforeText),
     twoHoursText: cleanText(raw.twoHoursText, d.twoHoursText),
     askText: cleanText(raw.askText, d.askText, 300),
+    metaTemplateDayBefore: templateName(raw.metaTemplateDayBefore),
+    metaTemplateTwoHours: templateName(raw.metaTemplateTwoHours),
+    metaTemplateLang: /^[a-z]{2}(_[A-Z]{2})?$/.test(String(raw.metaTemplateLang || "")) ? String(raw.metaTemplateLang) : d.metaTemplateLang,
     confirmedReply: cleanText(raw.confirmedReply, d.confirmedReply, 300),
     declinedReply: cleanText(raw.declinedReply, d.declinedReply, 300),
   };
@@ -231,10 +241,25 @@ export function createRemindersService(db, wa, { log = console } = {}) {
     };
     const text = fillTemplate(kind === "d1" ? settings.dayBeforeText : settings.twoHoursText, vars).trim();
     const contact = wa.upsertContact(row.clinic_id, { phone: normalizePhoneDigits(row.patient_phone), name: row.patient_name });
+    // Na API oficial, o aviso sai por modelo aprovado (vale fora da janela de 24h). Ordem das variáveis:
+    // 1 dia antes: nome, clínica, data, hora, profissional. 2 horas antes: nome, clínica, hora, endereço.
+    const templateNameForKind = kind === "d1" ? settings.metaTemplateDayBefore : settings.metaTemplateTwoHours;
+    const template =
+      wa.getProvider?.(row.clinic_id) === "meta" && templateNameForKind
+        ? {
+            name: templateNameForKind,
+            language: settings.metaTemplateLang,
+            params:
+              kind === "d1"
+                ? [vars.nome, vars.clinica, vars.data, vars.hora, vars.profissional]
+                : [vars.nome, vars.clinica, vars.hora, row.clinic_address || row.clinic_name],
+          }
+        : null;
     const msg = await wa.sendText(row.clinic_id, contact.id, text, {
       author: "Lembrete",
-      meta: { reminder: kind, appointmentId: row.id },
+      meta: { reminder: kind, appointmentId: row.id, ...(template ? { template: template.name } : {}) },
       silentHuman: true,
+      template,
     });
     const ok = msg.status === "sent";
     db.prepare(`

@@ -88,6 +88,17 @@ Ao lado da fila fica o **Caixa de hoje**: o total do dia e quanto entrou em dinh
 
 A chave Pix da clínica é cadastrada pela gestão em **Estúdio do Site**. Sem ela, o botão de gerar QR avisa o que falta.
 
+### Lembretes na API oficial da Meta
+
+Com a API oficial, a clínica só pode escrever primeiro, fora da janela de 24h após a última mensagem do paciente, usando um **modelo (template) aprovado**. Crie dois modelos na categoria **Utilidade**, idioma português (Brasil), e depois informe os nomes em **Conexões → Lembretes de consulta**:
+
+| Modelo | Texto (as variáveis seguem esta ordem) | Botões de resposta rápida |
+| --- | --- | --- |
+| 1 dia antes | `Olá, {{1}}! Passando para lembrar da sua consulta na {{2}}: {{3}}, às {{4}}, com {{5}}. Você confirma?` | `Sim` e `Não` |
+| 2 horas antes | `Olá, {{1}}! Sua consulta na {{2}} é hoje, às {{3}}. Endereço: {{4}}. Te esperamos!` | nenhum |
+
+As variáveis são, no modelo de 1 dia: nome, clínica, data, hora e profissional; no de 2 horas: nome, clínica, hora e endereço. Quando o paciente toca em **Sim** ou **Não**, o ClinicFlow confirma ou avisa a equipe, igual à resposta digitada. Nos outros provedores (QR Code, Evolution etc.) deixe os campos de modelo vazios: o texto livre é usado.
+
 ## Backup automático para o Cloudflare R2
 
 Uma cópia por dia (padrão 3h, horário de Brasília) do banco, dos exames e das mídias, **cifrada no servidor antes de sair**. Sem a senha ninguém lê o backup, nem a Cloudflare. Fica desligado até você preencher as variáveis:
