@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { api, ApiError, type ReminderSettings, type ReminderLog } from "../lib/api";
 
-const KIND: Record<string, string> = { d1: "1 dia antes", h2: "2 horas antes" };
+const KIND: Record<string, string> = { d1: "1 dia antes", h2: "2 horas antes", senha: "senha na chegada" };
 const REPLY: Record<string, string> = { yes: "Confirmou", no: "Não poderá ir" };
 
 /**
@@ -90,6 +90,10 @@ export const LembretesPanel: React.FC<{
         <label className="wa-check">
           <input type="checkbox" checked={settings.askConfirmation} onChange={(e) => set("askConfirmation", e.target.checked)} />
           Pedir que o paciente responda SIM ou NÃO
+        </label>
+        <label className="wa-check">
+          <input type="checkbox" checked={settings.ticketMessage} onChange={(e) => set("ticketMessage", e.target.checked)} />
+          Avisar a senha de chamada quando o paciente chegar
         </label>
         <div className="wa-fields">
           <div className="field">

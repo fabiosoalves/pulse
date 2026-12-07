@@ -220,6 +220,7 @@ export interface FilaItem {
   risk: Risk;
   channel: string;
   arrivedAt: string | null;
+  ticket?: string | null;
   calledAt: string | null;
   calledRoom: string;
   startedAt: string | null;
@@ -1183,6 +1184,8 @@ export type ReminderSettings = {
   dayBefore: boolean;
   twoHours: boolean;
   askConfirmation: boolean;
+  ticketMessage: boolean;
+  ticketText: string;
   sendFromHour: number;
   sendToHour: number;
   dayBeforeText: string;

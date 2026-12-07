@@ -82,6 +82,25 @@ assert.equal(db.prepare("SELECT needs_human FROM wa_contacts WHERE id = ?").get(
 
 // pergunta comum não é tratada como resposta
 hook({ clinicId, contactId, text: "qual o valor da consulta?", mediaOnly: false });
+
+// senha de chamada avisada na chegada
+const { ensureSenhaSchema } = await import("../server/senhas.mjs");
+ensureSenhaSchema(db);
+const apptS = makeId("apt");
+db.prepare(`INSERT INTO appointments (id, clinic_id, patient_id, professional_id, kind, title, starts_at, ends_at, status, checked_in_at, created_at, updated_at)
+  VALUES (?,?,?,?, 'fit_in','Encaixe', ?, ?, 'waiting', ?, ?, ?)`).run(apptS, clinicId, patId, profId, sp(base), sp(base + 1800_000), new Date(base).toISOString(), now, now);
+assert.equal(db.prepare("SELECT ticket FROM appointments WHERE id = ?").get(apptS).ticket, "P-01");
+const antes = sent.length;
+svc.saveSettings(clinicId, { enabled: true, onlyPhones: "11911112222" });
+await svc.tick(base + 60_000);
+assert.equal(sent.length, antes, "modo teste: telefone fora da lista não recebe senha");
+svc.saveSettings(clinicId, { enabled: true, onlyPhones: "" });
+await svc.tick(base + 120_000);
+const senhaMsgs = sent.slice(antes).filter((m) => /P-01/.test(m.text));
+assert.equal(senhaMsgs.length, 1, "senha enviada na chegada");
+await svc.tick(base + 180_000);
+assert.equal(sent.slice(antes).filter((m) => /P-01/.test(m.text)).length, 1, "senha não repete");
+
 console.log("TODOS OS TESTES PASSARAM");
 
 // ---- API oficial da Meta: o aviso sai por modelo aprovado (vale fora da janela de 24h)

@@ -471,6 +471,7 @@ export const AdminAtendimentos: React.FC<{
                     </div>
                     <div className="at-state">
                       <span className={`at-pill st-${i.status}`}>{STATUS_LABEL[i.status] || i.status}</span>
+                      {i.ticket && <span className="at-wait">senha {i.ticket}</span>}
                       {waitMin !== null && <span className={`at-wait${late ? " is-late" : waitMin >= 10 ? " is-warn" : ""}`}>há {espera(waitMin)}</span>}
                       {i.status === "called" && i.calledRoom && <span className="at-wait">{i.calledRoom}</span>}
                       {i.desfecho?.tipo === "retorno" && <span className="at-wait">retorno {i.desfecho.retornoDias}d</span>}

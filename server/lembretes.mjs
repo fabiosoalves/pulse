@@ -12,6 +12,7 @@ import { createActiveClinicMiddleware, createRequireAuth } from "./auth.mjs";
 import { makeId, normalizePhoneDigits, safeJsonParse } from "./db.mjs";
 import { audit } from "./security.mjs";
 import { samePhone } from "./whatsapp.mjs";
+import { ensureSenhaSchema } from "./senhas.mjs";
 import { dispatchWebhookEvent } from "./webhooks.mjs";
 
 const TZ = "America/Sao_Paulo";
@@ -26,6 +27,9 @@ export const REMINDER_DEFAULTS = {
   dayBefore: true,
   twoHours: true,
   askConfirmation: true,
+  ticketMessage: true,
+  ticketText:
+    "Olá, {nome}! Sua chegada foi registrada na {clinica}. Sua senha é *{senha}*. Acompanhe o painel, você será chamado(a) em breve.",
   sendFromHour: 7,
   sendToHour: 21,
   dayBeforeText:
@@ -62,6 +66,8 @@ export function normalizeReminderSettings(raw = {}) {
     dayBefore: raw.dayBefore === undefined ? d.dayBefore : Boolean(raw.dayBefore),
     twoHours: raw.twoHours === undefined ? d.twoHours : Boolean(raw.twoHours),
     askConfirmation: raw.askConfirmation === undefined ? d.askConfirmation : Boolean(raw.askConfirmation),
+    ticketMessage: raw.ticketMessage === undefined ? d.ticketMessage : Boolean(raw.ticketMessage),
+    ticketText: cleanText(raw.ticketText, d.ticketText, 400),
     sendFromHour: from,
     sendToHour: to > from ? to : d.sendToHour,
     dayBeforeText: cleanText(raw.dayBeforeText, d.dayBeforeText),
@@ -135,6 +141,7 @@ export function fillTemplate(text, vars) {
 }
 
 export function createRemindersService(db, wa, { log = console } = {}) {
+  ensureSenhaSchema(db); // o aviso de senha depende das colunas e do gatilho da senha
   db.exec(`
     CREATE TABLE IF NOT EXISTS clinic_reminders (
       clinic_id TEXT PRIMARY KEY REFERENCES clinics(id) ON DELETE CASCADE,
@@ -197,6 +204,23 @@ export function createRemindersService(db, wa, { log = console } = {}) {
     return rows;
   }
 
+  /** Pacientes que chegaram hoje e já têm senha (para avisar a senha pelo WhatsApp). */
+  function arrivals(clinicId, nowMs) {
+    return db
+      .prepare(`
+        SELECT a.*, p.name AS patient_name, p.phone AS patient_phone,
+               pr.name AS professional_name, c.name AS clinic_name, c.address AS clinic_address
+        FROM appointments a
+        JOIN patients p ON p.id = a.patient_id AND p.clinic_id = a.clinic_id
+        JOIN professionals pr ON pr.id = a.professional_id
+        JOIN clinics c ON c.id = a.clinic_id
+        WHERE a.clinic_id = ? AND a.ticket IS NOT NULL AND a.checked_in_at >= ?
+          AND a.status IN ('waiting', 'called')
+          AND NOT EXISTS (SELECT 1 FROM appointment_reminders r WHERE r.appointment_id = a.id AND r.kind = 'senha')
+      `)
+      .all(clinicId, new Date(nowMs - 3 * HOUR_MS).toISOString());
+  }
+
   function dueKind(row, settings, nowMs) {
     const start = appointmentTime(row.starts_at);
     if (!Number.isFinite(start)) return null;
@@ -239,7 +263,9 @@ export function createRemindersService(db, wa, { log = console } = {}) {
         WHERE r.clinic_id = ? AND r.status = 'sent' AND r.sent_at >= ? AND p.phone = ?
       `)
       .get(row.clinic_id, since, row.patient_phone);
-    if (Number(recentToPhone?.n || 0) >= MAX_PER_PHONE_PER_DAY) return false;
+    if (kind !== "senha" && Number(recentToPhone?.n || 0) >= MAX_PER_PHONE_PER_DAY) return false;
+    // Na API oficial, o aviso de senha precisaria de modelo aprovado; por ora só sai por QR Code/gateways.
+    if (kind === "senha" && wa.getProvider?.(row.clinic_id) === "meta") return false;
     const start = appointmentTime(row.starts_at);
     const asks = settings.askConfirmation && row.status === "scheduled";
     const vars = {
@@ -250,8 +276,9 @@ export function createRemindersService(db, wa, { log = console } = {}) {
       profissional: row.professional_name,
       endereco: row.clinic_address ? `Endereço: ${row.clinic_address}.` : "",
       pedido: asks && kind === "d1" ? settings.askText : "",
+      senha: row.ticket || "",
     };
-    const text = fillTemplate(kind === "d1" ? settings.dayBeforeText : settings.twoHoursText, vars).trim();
+    const text = fillTemplate(kind === "senha" ? settings.ticketText : kind === "d1" ? settings.dayBeforeText : settings.twoHoursText, vars).trim();
     const contact = wa.upsertContact(row.clinic_id, { phone: normalizePhoneDigits(row.patient_phone), name: row.patient_name });
     // Na API oficial, o aviso sai por modelo aprovado (vale fora da janela de 24h). Ordem das variáveis:
     // 1 dia antes: nome, clínica, data, hora, profissional. 2 horas antes: nome, clínica, hora, endereço.
@@ -316,6 +343,15 @@ export function createRemindersService(db, wa, { log = console } = {}) {
           if (await sendOne(settings, row, kind)) sent += 1;
         } catch (err) {
           log.error?.("[lembretes] falha:", err?.message || err);
+        }
+      }
+      if (settings.ticketMessage) {
+        for (const row of arrivals(clinicId, nowMs)) {
+          try {
+            if (await sendOne(settings, row, "senha")) sent += 1;
+          } catch (err) {
+            log.error?.("[lembretes] senha:", err?.message || err);
+          }
         }
       }
     }
