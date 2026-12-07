@@ -95,6 +95,10 @@ export const LembretesPanel: React.FC<{
           <input type="checkbox" checked={settings.ticketMessage} onChange={(e) => set("ticketMessage", e.target.checked)} />
           Avisar a senha de chamada quando o paciente chegar
         </label>
+        <label className="wa-check">
+          <input type="checkbox" checked={Boolean(settings.bookingEnabled)} onChange={(e) => set("bookingEnabled", e.target.checked)} />
+          Deixar o paciente marcar, remarcar e cancelar consulta pelo WhatsApp
+        </label>
         <div className="wa-fields">
           <div className="field">
             <label className="field-label" htmlFor="lem-de">Enviar a partir das</label>

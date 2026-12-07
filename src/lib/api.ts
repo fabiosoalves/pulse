@@ -1185,6 +1185,7 @@ export type ReminderSettings = {
   twoHours: boolean;
   askConfirmation: boolean;
   ticketMessage: boolean;
+  bookingEnabled: boolean;
   ticketText: string;
   sendFromHour: number;
   sendToHour: number;

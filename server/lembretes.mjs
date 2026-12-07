@@ -27,6 +27,8 @@ export const REMINDER_DEFAULTS = {
   dayBefore: true,
   twoHours: true,
   askConfirmation: true,
+  // Agendamento pelo WhatsApp (marcar, remarcar, cancelar). Desligado por padrão.
+  bookingEnabled: false,
   ticketMessage: true,
   ticketText:
     "Olá, {nome}! Sua chegada foi registrada na {clinica}. Sua senha é *{senha}*. Acompanhe o painel, você será chamado(a) em breve.",
@@ -66,6 +68,7 @@ export function normalizeReminderSettings(raw = {}) {
     dayBefore: raw.dayBefore === undefined ? d.dayBefore : Boolean(raw.dayBefore),
     twoHours: raw.twoHours === undefined ? d.twoHours : Boolean(raw.twoHours),
     askConfirmation: raw.askConfirmation === undefined ? d.askConfirmation : Boolean(raw.askConfirmation),
+    bookingEnabled: Boolean(raw.bookingEnabled),
     ticketMessage: raw.ticketMessage === undefined ? d.ticketMessage : Boolean(raw.ticketMessage),
     ticketText: cleanText(raw.ticketText, d.ticketText, 400),
     sendFromHour: from,
@@ -140,7 +143,7 @@ export function fillTemplate(text, vars) {
   return String(text).replace(/\{(\w+)\}/g, (_m, k) => (vars[k] === undefined ? "" : String(vars[k])));
 }
 
-export function createRemindersService(db, wa, { log = console } = {}) {
+export function createRemindersService(db, wa, { log = console, isBookingActive = null } = {}) {
   ensureSenhaSchema(db); // o aviso de senha depende das colunas e do gatilho da senha
   db.exec(`
     CREATE TABLE IF NOT EXISTS clinic_reminders (
@@ -383,6 +386,7 @@ export function createRemindersService(db, wa, { log = console } = {}) {
    */
   function onInbound({ clinicId, contactId, text, mediaOnly }) {
     if (mediaOnly) return;
+    if (isBookingActive?.(contactId)) return; // o SIM/NÃO é da conversa de agendamento
     const settings = getSettings(clinicId);
     if (!settings.enabled) return;
     const answer = classifyReply(text);

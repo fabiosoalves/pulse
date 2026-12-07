@@ -10,13 +10,14 @@ import { createClinicalRedactor, createFilaRouter } from "./fila.mjs";
 import { backfillClinicMembers, DEFAULT_DB_PATH, getDb, openDatabase } from "./db.mjs";
 import { createAdminRouter } from "./routes-admin.mjs";
 import { createGrowthAdminRouter, createPublicApiV1Router } from "./routes-growth.mjs";
-import { createPublicRouter } from "./routes-public.mjs";
+import { createPublicRouter, computeAvailableSlots, isProfessionalSlotFree } from "./routes-public.mjs";
 import { createSusAdminRouter } from "./routes-sus.mjs";
 import { createWhatsAppAdminRouter, createWhatsAppWebhookRouter } from "./routes-whatsapp.mjs";
 import { createWhatsAppService } from "./whatsapp.mjs";
 import { createRemindersRouter, createRemindersService } from "./lembretes.mjs";
 import { createBackupService } from "./backup-r2.mjs";
 import { createAiService } from "./ai.mjs";
+import { createWhatsAppBookingService } from "./agendamento-wa.mjs";
 import { createAtendimentoService } from "./atendimento.mjs";
 import { seedDatabase } from "./seed.mjs";
 import { ensureSenhaSchema } from "./senhas.mjs";
@@ -61,7 +62,14 @@ export function createApp({
   hardenInstallation(db, { log: silent ? {} : console });
   const wa = createWhatsAppService(db, { ...(whatsappDir ? { dataDir: whatsappDir } : {}), log: silent ? {} : console });
   // Antes da IA: o lembrete trata o "SIM"/"NÃO" do paciente primeiro e deixa a conversa em pausa para a IA.
-  const reminders = createRemindersService(db, wa, { log: silent ? {} : console });
+  // Agendamento pelo WhatsApp vem primeiro: assume a conversa (e pausa a IA) quando o paciente quer marcar.
+  const booking = createWhatsAppBookingService(db, wa, {
+    computeSlots: computeAvailableSlots,
+    slotFree: isProfessionalSlotFree,
+    publicLink: (clinic) => (process.env.PULSO_PUBLIC_URL ? `${process.env.PULSO_PUBLIC_URL.replace(/\/$/, "")}/c/${clinic.slug}` : ""),
+    log: silent ? {} : console,
+  });
+  const reminders = createRemindersService(db, wa, { log: silent ? {} : console, isBookingActive: booking.hasActiveSession });
   const ai = createAiService(db, wa, { log: silent ? {} : console });
   const team = createAtendimentoService(db, wa, { ai });
 

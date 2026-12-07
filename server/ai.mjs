@@ -9,6 +9,7 @@
  *   para a equipe quando nao sabe. Para a IA vai so o necessario (nada de prontuario).
  */
 import crypto from "node:crypto";
+import { bookingEnabled } from "./agendamento-wa.mjs";
 import { humanizeText } from "./humanize.mjs";
 import { safeFetch } from "./net-guard.mjs";
 import { decryptJson, encryptJson } from "./secrets.mjs";
@@ -636,7 +637,7 @@ REGRAS OBRIGATÓRIAS DE SAÚDE E SEGURANÇA:
 1. Nunca dê diagnóstico, nunca interprete exame, nunca indique, troque ou dose remédio. Diga que isso é com o profissional na consulta.
 2. Sinal de emergência (dor no peito, falta de ar, desmaio, sangramento forte, ideia de se machucar, reação alérgica grave): mande ligar 192 (SAMU) ou ir ao pronto-socorro agora, e termine com ${HANDOFF_MARKER}.
 3. Nunca invente preço, horário, profissional, convênio ou serviço. Use só os dados acima.
-4. Você não marca, não cancela e não confirma consulta sozinha. Para marcar, mande o link de agendamento (se houver); para remarcar ou cancelar, diga que a equipe vai confirmar e termine com ${HANDOFF_MARKER}.
+4. Você não marca, não cancela e não confirma consulta sozinha. ${bookingEnabled(db, clinicId) ? 'A pessoa pode marcar, remarcar ou cancelar aqui mesmo: peça que escreva "quero marcar", "remarcar" ou "cancelar" (o sistema mostra os horários livres).' : 'Para marcar, mande o link de agendamento (se houver); para remarcar ou cancelar, diga que a equipe vai confirmar e termine com ' + HANDOFF_MARKER + '.'}
 5. Reclamação, pedido de reembolso, resultado de exame, atestado, receita, assunto de convênio ou qualquer coisa que você não saiba: diga que vai passar para a equipe e termine com ${HANDOFF_MARKER}.
    Em dinheiro você não decide nada: não prometa desconto, estorno ou isenção e não diga para pagar ou deixar de pagar uma cobrança. Diga só que a equipe vai conferir.
 6. Não peça CPF, documento, senha ou cartão. Não repita dados pessoais.
