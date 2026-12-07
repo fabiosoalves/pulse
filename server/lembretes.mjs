@@ -267,12 +267,18 @@ export function createRemindersService(db, wa, { log = console } = {}) {
                 : [vars.nome, vars.clinica, vars.hora, row.clinic_address || row.clinic_name],
           }
         : null;
-    const msg = await wa.sendText(row.clinic_id, contact.id, text, {
-      author: "Lembrete",
-      meta: { reminder: kind, appointmentId: row.id, ...(template ? { template: template.name } : {}) },
-      silentHuman: true,
-      template,
-    });
+    let msg;
+    try {
+      msg = await wa.sendText(row.clinic_id, contact.id, text, {
+        author: "Lembrete",
+        meta: { reminder: kind, appointmentId: row.id, ...(template ? { template: template.name } : {}) },
+        silentHuman: true,
+        template,
+      });
+    } catch (err) {
+      // Erro inesperado também conta como tentativa: sem isso, repetiria todo minuto para sempre.
+      msg = { status: "failed", error: String(err?.message || err).slice(0, 300) };
+    }
     const ok = msg.status === "sent";
     db.prepare(`
       UPDATE appointment_reminders
@@ -283,7 +289,19 @@ export function createRemindersService(db, wa, { log = console } = {}) {
   }
 
   /** Roda a cada minuto: manda o que está na hora, em todas as clínicas com lembretes ligados. */
+  let ticking = false;
   async function tick(nowMs = Date.now()) {
+    // Sem isto, um ciclo lento (muitos envios com pausa "digitando") se sobrepõe ao seguinte e manda em dobro.
+    if (ticking) return 0;
+    ticking = true;
+    try {
+      return await tickOnce(nowMs);
+    } finally {
+      ticking = false;
+    }
+  }
+
+  async function tickOnce(nowMs) {
     const clinics = db.prepare("SELECT clinic_id FROM clinic_reminders").all();
     let sent = 0;
     for (const { clinic_id: clinicId } of clinics) {
