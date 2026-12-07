@@ -1632,14 +1632,14 @@ export function createPublicRouter(db, { bookingLimiter = createRateLimiter({ wi
       .prepare(`
         SELECT
           a.id, a.starts_at, a.ends_at, a.status, a.title,
-          a.checked_in_at, a.called_at, a.called_room,
+          a.checked_in_at, a.called_at, a.called_room, a.ticket,
           p.name AS patient_name,
           pr.name AS professional_name, pr.room_name AS professional_room_name
         FROM appointments a
         LEFT JOIN patients p ON p.id = a.patient_id
         JOIN professionals pr ON pr.id = a.professional_id
         WHERE a.clinic_id = ?
-          AND a.kind = 'consultation'
+          AND a.kind IN ('consultation', 'fit_in', 'return')
           AND a.starts_at >= ?
           AND a.starts_at <= ?
           AND a.status NOT IN ('cancelled', 'no_show')
@@ -1649,7 +1649,7 @@ export function createPublicRouter(db, { bookingLimiter = createRateLimiter({ wi
 
     const withTicket = rows.map((r, idx) => ({
       id: r.id,
-      ticket: `P-${String(idx + 1).padStart(2, "0")}`,
+      ticket: r.ticket || "—",
       displayName: formatLgpdName(r.patient_name),
       firstName: String(r.patient_name || "Paciente").trim().split(/\s+/)[0],
       room: r.called_room || r.professional_room_name || "Consultorio 01",

@@ -15,6 +15,7 @@
     "start": "node server/index.mjs",
     "test": "node scripts/run-tests.mjs",
     "test:lembretes": "node scripts/test-lembretes.mjs",
+    "test:senhas": "node scripts/test-senhas.mjs",
     "test:backup": "node scripts/test-backup-r2.mjs"
   },
   "dependencies": {

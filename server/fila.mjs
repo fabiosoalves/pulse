@@ -151,6 +151,7 @@ function formatFila(row, req) {
     risk: row.risk || "",
     channel: row.channel || "",
     arrivedAt: row.checked_in_at || null,
+    ticket: row.ticket || null,
     calledAt: row.called_at || null,
     calledRoom: row.called_room || "",
     startedAt: row.started_at || null,

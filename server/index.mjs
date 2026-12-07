@@ -19,6 +19,7 @@ import { createBackupService } from "./backup-r2.mjs";
 import { createAiService } from "./ai.mjs";
 import { createAtendimentoService } from "./atendimento.mjs";
 import { seedDatabase } from "./seed.mjs";
+import { ensureSenhaSchema } from "./senhas.mjs";
 import { createPrimeiroAcessoRouter, ensurePrimeiroAcessoSchema } from "./primeiro-acesso.mjs";
 import {
   buildAllowedOrigins,
@@ -56,6 +57,7 @@ export function createApp({
   backfillClinicMembers(db);
   ensurePrimeiroAcessoSchema(db);
   ensureMidiaSchema(db);
+  ensureSenhaSchema(db);
   hardenInstallation(db, { log: silent ? {} : console });
   const wa = createWhatsAppService(db, { ...(whatsappDir ? { dataDir: whatsappDir } : {}), log: silent ? {} : console });
   // Antes da IA: o lembrete trata o "SIM"/"NÃO" do paciente primeiro e deixa a conversa em pausa para a IA.
