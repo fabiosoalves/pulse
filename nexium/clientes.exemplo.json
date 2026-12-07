@@ -1,0 +1,13 @@
+{
+  "easypanel": "https://SEU-PAINEL.easypanel.host",
+  "chaveApi": "COLE_AQUI_A_CHAVE_DA_API_DO_EASYPANEL",
+  "clientes": [
+    {
+      "nome": "Clínica Exemplo",
+      "projeto": "clinicflow",
+      "servico": "clinica-exemplo",
+      "url": "https://clinica-exemplo.seudominio.com.br",
+      "tokenSaude": "O_MESMO_VALOR_DE_PULSO_NEXIUM_TOKEN_DESSA_CLINICA"
+    }
+  ]
+}

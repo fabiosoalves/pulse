@@ -1,5 +1,6 @@
 import { createMidiaRouter, createMidiaStatic, ensureMidiaSchema } from "./midia.mjs";
 import { createGestaoRouter } from "./routes-gestao.mjs";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -115,6 +116,35 @@ export function createApp({
   // Healthcheck
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, service: "pulso", time: new Date().toISOString() });
+  });
+
+  // Saúde detalhada para o painel da Nexium. Só responde com o token PULSO_NEXIUM_TOKEN (sem ele, fica desligada).
+  app.get("/api/saude", (req, res) => {
+    const token = process.env.PULSO_NEXIUM_TOKEN || "";
+    const sent = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    const a = Buffer.from(sent);
+    const b = Buffer.from(token);
+    if (!token || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(404).json({ error: "Não encontrado." });
+    let backup = { configurado: false };
+    try {
+      const dir = path.dirname(path.resolve(process.env.PULSO_DB_PATH || DEFAULT_DB_PATH));
+      const st = JSON.parse(fs.readFileSync(path.join(dir, "backup-state.json"), "utf8"));
+      backup = { configurado: Boolean(process.env.PULSO_BACKUP_BUCKET || process.env.PULSO_BACKUP_ENDPOINT), ultimoEm: st.lastAt || null, erro: st.lastError || null };
+    } catch {
+      backup = { configurado: Boolean(process.env.PULSO_BACKUP_BUCKET || process.env.PULSO_BACKUP_ENDPOINT), ultimoEm: null, erro: null };
+    }
+    let lista = [];
+    try {
+      lista = db.prepare("SELECT id, name, slug FROM clinics WHERE COALESCE(exemplo, 0) = 0").all();
+    } catch {
+      lista = db.prepare("SELECT id, name, slug FROM clinics").all();
+    }
+    const clinicas = lista.map((c) => {
+      let whatsapp = "desconhecido";
+      try { whatsapp = wa.getStatus(c.id).status || "desconhecido"; } catch { /* sem conexão */ }
+      return { nome: c.name, slug: c.slug, whatsapp };
+    });
+    res.json({ ok: true, versao: process.env.PULSO_COMMIT || "", pacote: JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version, hora: new Date().toISOString(), backup, clinicas });
   });
 
   // Rotas de autenticacao e rotas publicas
